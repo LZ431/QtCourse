@@ -1,0 +1,37 @@
+# Qt SQL 医院患者信息管理
+
+实验三必做项目，使用 Qt Widgets、Qt SQL、SQLite、`QSqlTableModel`、
+`QSqlQueryModel`、`QTableView`、自定义代理和 `QStackedWidget` 实现。
+
+## 功能
+
+- 用户登录检测，演示账号：`admin / 123456`
+- 患者列表显示
+- 按姓名、身份证号或手机号模糊查询
+- 患者新增、修改、删除和列表刷新
+- 身份证号唯一性及姓名、手机号、日期、身高、体重校验
+- 删除确认、查询无结果提示和数据库连接失败提示
+- 表格中的性别、身高、体重使用自定义代理编辑
+- 界面与状态栏显示“刘泽 2024414290223”
+
+## 构建
+
+```powershell
+$env:PATH = "D:\Qt\Tools\mingw1310_64\bin;D:\Qt\6.11.2\mingw_64\bin;" + $env:PATH
+cmake -S . -B build -G Ninja `
+  -DCMAKE_MAKE_PROGRAM=D:/Qt/Tools/Ninja/ninja.exe `
+  -DCMAKE_PREFIX_PATH=D:/Qt/6.11.2/mingw_64 `
+  -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+默认数据库位于 Qt 的应用本地数据目录，实际路径会显示在患者管理页面底部。
+也可通过命令行显式指定数据库：
+
+```powershell
+build\HospitalSystem.exe --database database\hospital.db
+```
+
+使用 `--initialize-only` 可以只创建数据库和初始数据。
+
