@@ -35,3 +35,15 @@ build\HospitalSystem.exe --database database\hospital.db
 
 使用 `--initialize-only` 可以只创建数据库和初始数据。
 
+## 实验材料
+
+- `database/hospital.db`：可直接用 Navicat for SQLite 打开的演示数据库
+- `database/hospital_schema.sql`：数据库建表脚本
+- `docs/实验3-QtSQL数据库模块与View-Model结构的使用_2026秋_已完成.docx`：
+  直接基于课程原始 Word 填写的报告
+- `docs/screenshots/`：程序运行截图和 Navicat 截图
+- `docs/视频录制时间点.txt`：2～3 分钟测试视频的分段时间点
+- `tools/fill_report.py`：在原 Word 模板中填写内容并插入截图的脚本
+
+默认演示账号：`admin / 123456`。
+

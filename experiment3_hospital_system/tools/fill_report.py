@@ -141,11 +141,16 @@ def content_cell(document: Document):
     raise RuntimeError("Cannot locate experiment content cell")
 
 
-def by_text(cell, text: str) -> Paragraph:
-    for paragraph in cell.paragraphs:
-        if paragraph.text.strip() == text:
-            return paragraph
-    raise RuntimeError(f"Cannot locate template paragraph: {text}")
+def by_text(cell, text: str, occurrence: int = 0) -> Paragraph:
+    matches = [
+        paragraph for paragraph in cell.paragraphs
+        if paragraph.text.strip() == text
+    ]
+    if occurrence >= len(matches):
+        raise RuntimeError(
+            f"Cannot locate template paragraph: {text} occurrence {occurrence}"
+        )
+    return matches[occurrence]
 
 
 def fill_cover(document: Document) -> None:
@@ -220,7 +225,6 @@ def fill_content(document: Document) -> None:
     anchor = add_body(
         cell,
         p33,
-        "测试场景与结果："
         "（1）错误密码 admin/wrong → 提示“用户名或密码错误”；"
         "（2）新的身份证号重复添加 → 提示“该身份证号已存在，不能重复添加”；"
         "（3）查询“不存在的患者” → 列表为空且提示“未找到符合条件的患者记录”；"
@@ -253,6 +257,8 @@ def fill_content(document: Document) -> None:
         "  CREATEDTIMESTAMP TEXT NOT NULL\n"
         ");",
     )
+    p36 = by_text(cell, "主要代码及运行结果截图")
+    anchor = p36
     navicat_width = 5.65
     for filename, caption in [
         ("navicat-table-list.png", "图1  Navicat 中 hospital.db 的表列表"),
@@ -270,15 +276,15 @@ def fill_content(document: Document) -> None:
         "初步界面",
     )
 
-    p38 = by_text(cell, "主要代码及运行结果截图")
+    p38 = by_text(cell, "主要代码及运行结果截图", 1)
     anchor = add_code(
         cell,
         p38,
-        "auto *stack = new QStackedWidget(this);\n"
-        "auto *loginPage = new LoginWidget(stack);\n"
-        "auto *patientPage = new PatientWidget(database, stack);\n"
-        "stack->addWidget(loginPage);\n"
-        "stack->addWidget(patientPage);",
+        "auto *formLayout = new QFormLayout();\n"
+        "formLayout->addRow(\"用户名：\", m_usernameEdit);\n"
+        "formLayout->addRow(\"密　码：\", m_passwordEdit);\n"
+        "cardLayout->addLayout(formLayout);\n"
+        "cardLayout->addWidget(m_loginButton);",
     )
     anchor = add_image(
         cell,
@@ -296,8 +302,17 @@ def fill_content(document: Document) -> None:
         "点击“退出登录”后回到登录页并清除密码，界面切换不创建重复数据库连接。",
         "切换方式",
     )
+    anchor = add_code(
+        cell,
+        anchor,
+        "m_stack->addWidget(m_loginWidget);\n"
+        "m_stack->addWidget(m_patientWidget);\n"
+        "m_stack->setCurrentWidget(m_patientWidget);\n"
+        "// 退出登录时 setCurrentWidget(m_loginWidget)",
+    )
 
-    p40 = by_text(cell, "主要代码及运行结果截图")
+    p40 = by_text(cell, "主要代码及运行结果截图", 2)
+    anchor = p40
     anchor = add_image(
         cell,
         anchor,
@@ -325,7 +340,7 @@ def fill_content(document: Document) -> None:
         "}",
     )
 
-    p42 = by_text(cell, "主要代码及运行结果截图")
+    p42 = by_text(cell, "主要代码及运行结果截图", 3)
     anchor = add_body(
         cell,
         p42,
@@ -362,7 +377,8 @@ def fill_content(document: Document) -> None:
         "       == DatabaseManager::passwordHash(password);",
     )
 
-    p44 = by_text(cell, "主要代码及运行结果截图")
+    p44 = by_text(cell, "主要代码及运行结果截图", 4)
+    anchor = p44
     anchor = add_image(
         cell,
         anchor,
@@ -391,7 +407,8 @@ def fill_content(document: Document) -> None:
         "ORDER BY ID DESC",
     )
 
-    p46 = by_text(cell, "主要代码及运行结果截图")
+    p46 = by_text(cell, "主要代码及运行结果截图", 5)
+    anchor = p46
     for filename, caption in [
         ("04-query-result.png", "图8  姓名模糊查询结果"),
         ("05-query-empty.png", "图9  查询无结果状态"),
@@ -426,7 +443,8 @@ def fill_content(document: Document) -> None:
         "// 其余字段使用参数绑定，执行后调用 model->refresh()",
     )
 
-    p48 = by_text(cell, "主要代码及运行结果截图")
+    p48 = by_text(cell, "主要代码及运行结果截图", 6)
+    anchor = p48
     for filename, caption in [
         ("06-add-patient.png", "图12  新增患者信息表单"),
         ("07-add-result.png", "图13  新增后 TableView 刷新为 5 条记录"),
@@ -442,7 +460,7 @@ def fill_content(document: Document) -> None:
         )
 
     p50 = by_text(cell, "提交github上与实验3相关日志")
-    add_body(
+    anchor = add_body(
         cell,
         p50,
         "实验三代码位于 GitHub 仓库 https://github.com/LZ431/QtCourse 的 experiment3 分支。"
@@ -451,8 +469,10 @@ def fill_content(document: Document) -> None:
     )
     add_code(
         cell,
-        p50,
-        "提交哈希将在代码与测试提交完成后填入，并同步显示在实验报告最终版本中。",
+        anchor,
+        "b3a0084  feat: implement required hospital patient management system\n"
+        "57df703  docs: add execution screenshots and recording timeline\n"
+        "（随后提交）docs: add completed official Word report",
     )
 
     p52 = by_text(
@@ -482,7 +502,7 @@ def fill_content(document: Document) -> None:
         "出错分析，如何解决的，本次实验总结。结合AI辅助开发过程，说明AI生成的数据库访问或View/Model代码如何被验证，"
         "重点总结数据一致性、异常处理和自己完成的修改。",
     )
-    add_body(
+    anchor = add_body(
         cell,
         p54,
         "本次实验使用 DatabaseManager 统一管理 QSQLITE 连接，PatientRepository 封装参数化增删改查，"
@@ -490,17 +510,17 @@ def fill_content(document: Document) -> None:
         "通过将数据访问与界面分离，修改后可以统一调用 refreshData() 重新加载模型，避免视图与数据库不一致。",
         "实验总结",
     )
-    add_body(
+    anchor = add_body(
         cell,
-        p54,
+        anchor,
         "开发中重点处理了身份证号重复、查询无结果、删除确认和数据库打开失败。AI 初稿对重复身份证检查的"
         "布尔返回值处理不正确，会导致数据库 UNIQUE 约束错误直接显示给用户；本人通过测试定位问题，"
         "改为显式返回“已存在”状态并显示统一中文提示。",
         "问题处理",
     )
-    add_body(
+    anchor = add_body(
         cell,
-        p54,
+        anchor,
         "数据一致性通过三层验证：QtTest 比较 CRUD 后模型行数和字段值；程序界面中新增、修改、删除后自动刷新；"
         "Navicat 直接打开同一 hospital.db 查看表和记录。异常处理通过错误密码、缺失字段、重复身份证、"
         "无结果查询和非法数据库路径进行验证。",
