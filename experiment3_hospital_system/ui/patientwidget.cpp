@@ -32,8 +32,6 @@ PatientWidget::PatientWidget(DatabaseManager &database, QWidget *parent)
     m_ui->backButton->setText(QString());
     m_ui->backButton->setIcon(style()->standardIcon(QStyle::SP_ArrowBack));
     m_ui->backButton->setIconSize(QSize(20, 20));
-    m_ui->databasePathLabel->setText(
-        QStringLiteral("数据库：%1").arg(m_database.databasePath()));
 
     m_ui->patientTableView->setModel(m_tableModel);
     m_ui->patientTableView->setItemDelegate(m_delegate);

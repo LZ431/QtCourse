@@ -14,15 +14,12 @@ WelcomeWidget::WelcomeWidget(QWidget *parent)
     m_ui->backButton->setText(QString());
     m_ui->backButton->setIcon(style()->standardIcon(QStyle::SP_ArrowBack));
     m_ui->backButton->setIconSize(QSize(20, 20));
-    m_ui->logoutButton->setText(QString());
-    m_ui->logoutButton->setIcon(style()->standardIcon(QStyle::SP_DialogCloseButton));
-    m_ui->logoutButton->setIconSize(QSize(20, 20));
 
     connect(m_ui->patientButton, &QPushButton::clicked,
             this, &WelcomeWidget::patientRequested);
     connect(m_ui->backButton, &QToolButton::clicked,
             this, &WelcomeWidget::logoutRequested);
-    connect(m_ui->logoutButton, &QToolButton::clicked,
+    connect(m_ui->logoutButton, &QPushButton::clicked,
             this, &WelcomeWidget::logoutRequested);
 }
 

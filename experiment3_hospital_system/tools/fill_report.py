@@ -363,8 +363,8 @@ def fill_content(document: Document) -> None:
     anchor = add_body(
         cell,
         p42,
-        "患者页底部显示当前实际数据库路径。本实验截图中连接的是项目中的 database/hospital.db，"
-        "因此界面操作和 Navicat 查看使用的是同一份数据库文件。",
+        "Qt SQL 连接项目中的 database/hospital.db，Navicat for SQLite 打开同一文件后"
+        "能够看到 Patient 和 User 表，界面操作与数据库查询使用的是同一份数据文件。",
         "运行验证",
     )
     anchor = add_image(
