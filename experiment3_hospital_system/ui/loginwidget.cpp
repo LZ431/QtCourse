@@ -5,6 +5,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 
+// The login form is defined in loginwidget.ui.
 LoginWidget::LoginWidget(QWidget *parent)
     : QWidget(parent)
     , m_ui(std::make_unique<Ui::LoginWidget>())
