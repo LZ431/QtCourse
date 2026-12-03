@@ -4,6 +4,7 @@
 #include "services/authservice.h"
 #include "ui/loginwidget.h"
 #include "ui/patientwidget.h"
+#include "ui/welcomewidget.h"
 #include "ui_mainwindow.h"
 
 #include <QLabel>
@@ -17,8 +18,10 @@ MainWindow::MainWindow(DatabaseManager &database, QWidget *parent)
     m_ui->setupUi(this);
 
     m_loginWidget = new LoginWidget(m_ui->stackedWidget);
+    m_welcomeWidget = new WelcomeWidget(m_ui->stackedWidget);
     m_patientWidget = new PatientWidget(m_database, m_ui->stackedWidget);
     m_ui->stackedWidget->addWidget(m_loginWidget);
+    m_ui->stackedWidget->addWidget(m_welcomeWidget);
     m_ui->stackedWidget->addWidget(m_patientWidget);
 
     m_userStatusLabel = new QLabel(QStringLiteral("当前状态：未登录"), this);
@@ -28,6 +31,12 @@ MainWindow::MainWindow(DatabaseManager &database, QWidget *parent)
 
     connect(m_loginWidget, &LoginWidget::loginRequested,
             this, &MainWindow::handleLogin);
+    connect(m_welcomeWidget, &WelcomeWidget::patientRequested,
+            this, &MainWindow::showPatientPage);
+    connect(m_welcomeWidget, &WelcomeWidget::logoutRequested,
+            this, &MainWindow::handleLogout);
+    connect(m_patientWidget, &PatientWidget::backRequested,
+            this, &MainWindow::showWelcomePage);
     connect(m_patientWidget, &PatientWidget::logoutRequested,
             this, &MainWindow::handleLogout);
 
@@ -52,8 +61,7 @@ void MainWindow::handleLogin(const QString &username, const QString &password)
 
     m_loginWidget->setBusy(false);
     m_loginWidget->clearPassword();
-    m_patientWidget->refreshData();
-    m_ui->stackedWidget->setCurrentWidget(m_patientWidget);
+    showWelcomePage();
     m_userStatusLabel->setText(
         QStringLiteral("当前用户：%1（%2）").arg(user.fullName, user.username));
 }
@@ -66,4 +74,15 @@ void MainWindow::handleLogout()
     m_loginWidget->showError(QString());
     m_ui->stackedWidget->setCurrentWidget(m_loginWidget);
     m_userStatusLabel->setText(QStringLiteral("当前状态：未登录"));
+}
+
+void MainWindow::showWelcomePage()
+{
+    m_ui->stackedWidget->setCurrentWidget(m_welcomeWidget);
+}
+
+void MainWindow::showPatientPage()
+{
+    m_patientWidget->refreshData();
+    m_ui->stackedWidget->setCurrentWidget(m_patientWidget);
 }

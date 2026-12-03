@@ -14,8 +14,10 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSqlError>
+#include <QStyle>
 #include <QTableView>
 #include <QTimer>
+#include <QToolButton>
 
 PatientWidget::PatientWidget(DatabaseManager &database, QWidget *parent)
     : QWidget(parent)
@@ -27,6 +29,9 @@ PatientWidget::PatientWidget(DatabaseManager &database, QWidget *parent)
     , m_delegate(new PatientItemDelegate(this))
 {
     m_ui->setupUi(this);
+    m_ui->backButton->setText(QString());
+    m_ui->backButton->setIcon(style()->standardIcon(QStyle::SP_ArrowBack));
+    m_ui->backButton->setIconSize(QSize(20, 20));
     m_ui->databasePathLabel->setText(
         QStringLiteral("数据库：%1").arg(m_database.databasePath()));
 
@@ -42,6 +47,9 @@ PatientWidget::PatientWidget(DatabaseManager &database, QWidget *parent)
         QHeaderView::ResizeToContents);
     m_ui->patientTableView->horizontalHeader()->setSectionResizeMode(
         1, QHeaderView::Stretch);
+    m_ui->titleBar->setColumnStretch(0, 1);
+    m_ui->titleBar->setColumnStretch(1, 0);
+    m_ui->titleBar->setColumnStretch(2, 1);
 
     connect(m_ui->searchButton, &QPushButton::clicked,
             this, &PatientWidget::performSearch);
@@ -53,6 +61,8 @@ PatientWidget::PatientWidget(DatabaseManager &database, QWidget *parent)
             this, &PatientWidget::editPatient);
     connect(m_ui->deletePatientButton, &QPushButton::clicked,
             this, &PatientWidget::deletePatient);
+    connect(m_ui->backButton, &QToolButton::clicked,
+            this, &PatientWidget::backRequested);
     connect(m_ui->logoutButton, &QPushButton::clicked,
             this, &PatientWidget::logoutRequested);
     connect(m_tableModel, &QAbstractItemModel::dataChanged, this, [this] {

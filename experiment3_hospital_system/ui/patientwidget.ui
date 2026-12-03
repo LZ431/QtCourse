@@ -27,28 +27,37 @@
     <number>14</number>
    </property>
    <item>
-    <layout class="QHBoxLayout" name="titleBar">
-     <item>
+    <layout class="QGridLayout" name="titleBar">
+     <property name="horizontalSpacing">
+      <number>12</number>
+     </property>
+     <item row="0" column="0" alignment="Qt::AlignLeft">
+      <widget class="QToolButton" name="backButton">
+       <property name="minimumSize">
+        <size>
+         <width>34</width>
+         <height>32</height>
+        </size>
+       </property>
+       <property name="text">
+        <string notr="true">‹</string>
+       </property>
+       <property name="toolTip">
+        <string>返回欢迎页</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1" alignment="Qt::AlignHCenter">
       <widget class="QLabel" name="pageTitle">
        <property name="text">
         <string>患者管理</string>
        </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignCenter</set>
+       </property>
       </widget>
      </item>
-     <item>
-      <spacer name="titleSpacer">
-       <property name="orientation">
-        <enum>Qt::Horizontal</enum>
-       </property>
-       <property name="sizeHint" stdset="0">
-        <size>
-         <width>40</width>
-         <height>20</height>
-        </size>
-       </property>
-      </spacer>
-     </item>
-     <item>
+     <item row="0" column="2" alignment="Qt::AlignRight">
       <widget class="QPushButton" name="logoutButton">
        <property name="text">
         <string>退出登录</string>
@@ -71,7 +80,7 @@
         </size>
        </property>
        <property name="placeholderText">
-        <string>按姓名、身份证号或手机号查询</string>
+        <string>按姓名查询</string>
        </property>
       </widget>
      </item>
@@ -135,10 +144,10 @@
       <bool>true</bool>
      </property>
      <property name="selectionMode">
-      <enum>QAbstractItemView::SingleSelection</enum>
+      <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
      </property>
      <property name="selectionBehavior">
-      <enum>QAbstractItemView::SelectRows</enum>
+      <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
      </property>
      <attribute name="verticalHeaderVisible">
       <bool>false</bool>
@@ -157,7 +166,7 @@
      <item>
       <spacer name="footerSpacer">
        <property name="orientation">
-        <enum>Qt::Horizontal</enum>
+        <enum>Qt::Orientation::Horizontal</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
@@ -181,4 +190,3 @@
  <resources/>
  <connections/>
 </ui>
-

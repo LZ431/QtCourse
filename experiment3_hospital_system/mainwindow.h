@@ -14,6 +14,7 @@ struct AuthenticatedUser;
 class DatabaseManager;
 class LoginWidget;
 class PatientWidget;
+class WelcomeWidget;
 class QLabel;
 
 class MainWindow final : public QMainWindow
@@ -27,10 +28,13 @@ public:
 private:
     void handleLogin(const QString &username, const QString &password);
     void handleLogout();
+    void showWelcomePage();
+    void showPatientPage();
 
     DatabaseManager &m_database;
     std::unique_ptr<Ui::MainWindow> m_ui;
     LoginWidget *m_loginWidget = nullptr;
+    WelcomeWidget *m_welcomeWidget = nullptr;
     PatientWidget *m_patientWidget = nullptr;
     QLabel *m_userStatusLabel = nullptr;
 };

@@ -37,6 +37,7 @@ set(HOSPITAL_CORE_SOURCES
 set(HOSPITAL_UI_FORMS
     ui/mainwindow.ui
     ui/loginwidget.ui
+    ui/welcomewidget.ui
     ui/patientwidget.ui
     dialogs/patienteditdialog.ui
 )
@@ -47,6 +48,8 @@ qt_add_executable(HospitalSystem
     mainwindow.h
     ui/loginwidget.cpp
     ui/loginwidget.h
+    ui/welcomewidget.cpp
+    ui/welcomewidget.h
     ui/patientwidget.cpp
     ui/patientwidget.h
     dialogs/patienteditdialog.cpp
@@ -90,6 +93,8 @@ qt_add_executable(CaptureScreenshots
     mainwindow.h
     ui/loginwidget.cpp
     ui/loginwidget.h
+    ui/welcomewidget.cpp
+    ui/welcomewidget.h
     ui/patientwidget.cpp
     ui/patientwidget.h
     dialogs/patienteditdialog.cpp

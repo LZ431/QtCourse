@@ -3,6 +3,7 @@
 #include "mainwindow.h"
 #include "services/patientrepository.h"
 #include "ui/patientwidget.h"
+#include "ui/welcomewidget.h"
 
 #include <QApplication>
 #include <QDir>
@@ -14,6 +15,7 @@
 #include <QSqlQuery>
 #include <QTableView>
 #include <QTimer>
+#include <QToolButton>
 #include <QtTest>
 
 namespace {
@@ -105,8 +107,15 @@ int main(int argc, char *argv[])
     QTest::qWait(100);
     if (!saveWidget(
             &window,
-            outputDirectory + QStringLiteral("/03-patient-list.png"))) {
+            outputDirectory + QStringLiteral("/03-welcome.png"))) {
         return 7;
+    }
+
+    click(window, QStringLiteral("patientButton"));
+    if (!saveWidget(
+            &window,
+            outputDirectory + QStringLiteral("/03-patient-list.png"))) {
+        return 8;
     }
 
     setText(window, QStringLiteral("patientSearchEdit"), QStringLiteral("张"));
@@ -114,7 +123,7 @@ int main(int argc, char *argv[])
     if (!saveWidget(
             &window,
             outputDirectory + QStringLiteral("/04-query-result.png"))) {
-        return 8;
+        return 9;
     }
 
     setText(window, QStringLiteral("patientSearchEdit"), QStringLiteral("不存在的患者"));
@@ -122,7 +131,7 @@ int main(int argc, char *argv[])
     if (!saveWidget(
             &window,
             outputDirectory + QStringLiteral("/05-query-empty.png"))) {
-        return 9;
+        return 10;
     }
 
     setText(window, QStringLiteral("patientSearchEdit"), QString());
@@ -135,7 +144,7 @@ int main(int argc, char *argv[])
     if (!saveWidget(
             &addDialog,
             outputDirectory + QStringLiteral("/06-add-patient.png"))) {
-        return 10;
+        return 11;
     }
     addDialog.close();
 
@@ -150,24 +159,24 @@ int main(int argc, char *argv[])
     addedPatient.age = PatientRepository::calculateAge(addedPatient.birthDate);
     if (!repository.add(addedPatient, &error)) {
         qCritical("%s", qPrintable(error));
-        return 11;
+        return 12;
     }
     auto *patientPage =
         window.findChild<PatientWidget *>(QStringLiteral("PatientWidget"));
     if (!patientPage) {
-        return 12;
+        return 13;
     }
     patientPage->refreshData();
     if (!saveWidget(
             &window,
             outputDirectory + QStringLiteral("/07-add-result.png"))) {
-        return 13;
+        return 14;
     }
 
     Patient samplePatient;
     if (!repository.findById(1, &samplePatient, &error)) {
         qCritical("%s", qPrintable(error));
-        return 9;
+        return 15;
     }
     PatientEditDialog editDialog(repository, samplePatient, &window);
     editDialog.show();
@@ -175,7 +184,7 @@ int main(int argc, char *argv[])
     if (!saveWidget(
             &editDialog,
             outputDirectory + QStringLiteral("/08-edit-patient.png"))) {
-        return 14;
+        return 16;
     }
     editDialog.close();
 
@@ -183,18 +192,18 @@ int main(int argc, char *argv[])
     addedPatient.height = 166.0;
     if (!repository.update(addedPatient, &error)) {
         qCritical("%s", qPrintable(error));
-        return 15;
+        return 17;
     }
     patientPage->refreshData();
     if (!saveWidget(
             &window,
             outputDirectory + QStringLiteral("/09-edit-result.png"))) {
-        return 16;
+        return 18;
     }
 
     auto *table = window.findChild<QTableView *>(QStringLiteral("patientTableView"));
     if (!table || table->model()->rowCount() == 0) {
-        return 17;
+        return 19;
     }
     for (int row = 0; row < table->model()->rowCount(); ++row) {
         if (table->model()->index(row, 0).data().toInt() == addedPatient.id) {
@@ -214,17 +223,35 @@ int main(int argc, char *argv[])
     click(window, QStringLiteral("deletePatientButton"));
 
     if (!confirmationSaved) {
-        return 18;
+        return 20;
     }
     if (!repository.remove(addedPatient.id, &error)) {
         qCritical("%s", qPrintable(error));
-        return 19;
+        return 21;
     }
     patientPage->refreshData();
     if (!saveWidget(
             &window,
             outputDirectory + QStringLiteral("/11-delete-result.png"))) {
-        return 20;
+        return 22;
+    }
+
+    auto *backButton =
+        patientPage->findChild<QToolButton *>(QStringLiteral("backButton"));
+    auto *welcomePage =
+        window.findChild<WelcomeWidget *>(QStringLiteral("WelcomeWidget"));
+    if (!backButton || !welcomePage) {
+        return 23;
+    }
+    QTest::mouseClick(backButton, Qt::LeftButton);
+    QApplication::processEvents();
+    if (!welcomePage->isVisible()) {
+        return 24;
+    }
+    if (!saveWidget(
+            &window,
+            outputDirectory + QStringLiteral("/12-back-to-welcome.png"))) {
+        return 25;
     }
 
     return 0;

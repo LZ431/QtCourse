@@ -273,8 +273,10 @@ def fill_content(document: Document) -> None:
         p37,
         "界面采用纯白背景和浅灰边框，保持文档参考图的简洁风格。界面通过 Qt Designer 的 "
         "mainwindow.ui、loginwidget.ui、patientwidget.ui 和 patienteditdialog.ui 完成布局和属性设置，"
-        "C++ 类只负责绑定模型、信号槽和业务操作。登录页由居中卡片、用户名、密码和登录按钮组成；"
-        "患者管理页由查询栏、操作按钮和 QTableView 组成，底部状态栏始终显示开发者“刘泽 2024414290223”。",
+        "C++ 类只负责绑定模型、信号槽和业务操作。登录成功进入欢迎页，欢迎页提供科室管理、医生管理和患者管理三个入口；"
+        "本实验只实现患者管理的业务功能，科室和医生入口仅完成界面展示。患者页的返回图标回到欢迎页。"
+        "登录页由居中卡片、用户名、密码和登录按钮组成；患者管理页由查询栏、操作按钮和 QTableView 组成，"
+        "底部状态栏始终显示开发者“刘泽 2024414290223”。",
         "初步界面",
     )
 
@@ -300,7 +302,8 @@ def fill_content(document: Document) -> None:
     anchor = add_body(
         cell,
         p39,
-        "主窗口使用 QStackedWidget 管理登录页和患者页。登录验证成功后切换到患者页并刷新模型；"
+        "主窗口使用 QStackedWidget 管理登录页、欢迎页和患者页。登录验证成功后进入欢迎页；"
+        "点击“患者管理”进入患者列表，点击患者页左上角的返回图标回到欢迎页；"
         "点击“退出登录”后回到登录页并清除密码，界面切换不创建重复数据库连接。",
         "切换方式",
     )
@@ -318,8 +321,22 @@ def fill_content(document: Document) -> None:
     anchor = add_image(
         cell,
         anchor,
+        "03-welcome.png",
+        "图5  欢迎界面及科室、医生、患者三个入口",
+        width=5.2,
+    )
+    anchor = add_image(
+        cell,
+        anchor,
         "03-patient-list.png",
-        "图5  登录成功并切换到患者信息列表",
+        "图6  点击患者管理并切换到患者信息列表",
+        width=5.2,
+    )
+    anchor = add_image(
+        cell,
+        anchor,
+        "12-back-to-welcome.png",
+        "图7  点击患者页返回图标后回到欢迎页",
         width=5.2,
     )
 
@@ -354,7 +371,7 @@ def fill_content(document: Document) -> None:
         cell,
         anchor,
         "navicat-table-list.png",
-        "图6  Qt SQL 成功连接并在 Navicat 中确认同一数据库",
+        "图8  Qt SQL 成功连接并在 Navicat 中确认同一数据库",
         width=5.65,
     )
 
@@ -385,7 +402,7 @@ def fill_content(document: Document) -> None:
         cell,
         anchor,
         "02-login-error.png",
-        "图7  错误密码登录提示",
+        "图9  错误密码登录提示",
         width=5.2,
     )
 
@@ -412,10 +429,10 @@ def fill_content(document: Document) -> None:
     p46 = by_text(cell, "主要代码及运行结果截图", 5)
     anchor = p46
     for filename, caption in [
-        ("04-query-result.png", "图8  姓名模糊查询结果"),
-        ("05-query-empty.png", "图9  查询无结果状态"),
-        ("10-delete-confirm.png", "图10  删除前确认提示"),
-        ("11-delete-result.png", "图11  删除完成并刷新列表"),
+        ("04-query-result.png", "图10  姓名模糊查询结果"),
+        ("05-query-empty.png", "图11  查询无结果状态"),
+        ("10-delete-confirm.png", "图12  删除前确认提示"),
+        ("11-delete-result.png", "图13  删除完成并刷新列表"),
     ]:
         anchor = add_image(
             cell,
@@ -448,10 +465,10 @@ def fill_content(document: Document) -> None:
     p48 = by_text(cell, "主要代码及运行结果截图", 6)
     anchor = p48
     for filename, caption in [
-        ("06-add-patient.png", "图12  新增患者信息表单"),
-        ("07-add-result.png", "图13  新增后 TableView 刷新为 5 条记录"),
-        ("08-edit-patient.png", "图14  修改患者信息表单"),
-        ("09-edit-result.png", "图15  修改后列表显示新姓名和身高"),
+        ("06-add-patient.png", "图14  新增患者信息表单"),
+        ("07-add-result.png", "图15  新增后 TableView 刷新为 5 条记录"),
+        ("08-edit-patient.png", "图16  修改患者信息表单"),
+        ("09-edit-result.png", "图17  修改后列表显示新姓名和身高"),
     ]:
         anchor = add_image(
             cell,
@@ -534,6 +551,7 @@ def validate_images() -> None:
     required = [
         "01-login.png",
         "02-login-error.png",
+        "03-welcome.png",
         "03-patient-list.png",
         "04-query-result.png",
         "05-query-empty.png",
@@ -543,6 +561,7 @@ def validate_images() -> None:
         "09-edit-result.png",
         "10-delete-confirm.png",
         "11-delete-result.png",
+        "12-back-to-welcome.png",
         "navicat-table-list.png",
         "navicat-patient-structure.png",
         "navicat-patient-data.png",

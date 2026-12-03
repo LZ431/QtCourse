@@ -28,6 +28,7 @@ public:
     void flushInlineChanges();
 
 signals:
+    void backRequested();
     void logoutRequested();
 
 private:
