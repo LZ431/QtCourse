@@ -483,7 +483,7 @@ def fill_content(document: Document) -> None:
         cell,
         p50,
         "实验三代码位于 GitHub 仓库 https://github.com/LZ431/QtCourse 的 experiment3 分支。"
-        "实验三提交如下（最终文档提交随后追加）：",
+        "实验三相关有效提交如下：",
         "提交记录",
     )
     add_code(
@@ -491,7 +491,11 @@ def fill_content(document: Document) -> None:
         anchor,
         "b3a0084  feat: implement required hospital patient management system\n"
         "57df703  docs: add execution screenshots and recording timeline\n"
-        "（随后提交）docs: add completed official Word report",
+        "57fbd95  docs: add completed official Word report\n"
+        "6391fec  refactor: use Qt Designer forms for hospital UI\n"
+        "dd3fa45  feat: add welcome page and patient back navigation\n"
+        "0e11750  style: align header actions and remove database path footer\n"
+        "4d972fb  style: remove demo credential hint from login form",
     )
 
     p52 = by_text(
