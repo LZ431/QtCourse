@@ -14,6 +14,11 @@ find_package(Qt6 6.7 REQUIRED COMPONENTS Widgets Sql Test)
 
 qt_standard_project_setup()
 
+set(CMAKE_AUTOUIC_SEARCH_PATHS
+    ${CMAKE_CURRENT_SOURCE_DIR}/ui
+    ${CMAKE_CURRENT_SOURCE_DIR}/dialogs
+)
+
 set(HOSPITAL_CORE_SOURCES
     database/databasemanager.cpp
     database/databasemanager.h
@@ -29,6 +34,13 @@ set(HOSPITAL_CORE_SOURCES
     delegates/patientitemdelegate.h
 )
 
+set(HOSPITAL_UI_FORMS
+    ui/mainwindow.ui
+    ui/loginwidget.ui
+    ui/patientwidget.ui
+    dialogs/patienteditdialog.ui
+)
+
 qt_add_executable(HospitalSystem
     main.cpp
     mainwindow.cpp
@@ -39,6 +51,7 @@ qt_add_executable(HospitalSystem
     ui/patientwidget.h
     dialogs/patienteditdialog.cpp
     dialogs/patienteditdialog.h
+    ${HOSPITAL_UI_FORMS}
     ${HOSPITAL_CORE_SOURCES}
 )
 
@@ -59,6 +72,7 @@ include(CTest)
 if(BUILD_TESTING)
     qt_add_executable(HospitalTests
         tests/test_hospital.cpp
+        ${HOSPITAL_UI_FORMS}
         ${HOSPITAL_CORE_SOURCES}
     )
     target_include_directories(HospitalTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -80,6 +94,7 @@ qt_add_executable(CaptureScreenshots
     ui/patientwidget.h
     dialogs/patienteditdialog.cpp
     dialogs/patienteditdialog.h
+    ${HOSPITAL_UI_FORMS}
     ${HOSPITAL_CORE_SOURCES}
 )
 target_include_directories(CaptureScreenshots PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

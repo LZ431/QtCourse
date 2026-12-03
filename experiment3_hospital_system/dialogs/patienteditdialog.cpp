@@ -1,14 +1,15 @@
 #include "patienteditdialog.h"
 
+#include "ui_patienteditdialog.h"
+
 #include <QComboBox>
+#include <QDate>
 #include <QDateEdit>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
-#include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QVBoxLayout>
 
 PatientEditDialog::PatientEditDialog(
     PatientRepository &repository,
@@ -17,122 +18,57 @@ PatientEditDialog::PatientEditDialog(
     : QDialog(parent)
     , m_repository(repository)
     , m_patient(patient)
+    , m_ui(std::make_unique<Ui::PatientEditDialog>())
 {
-    setObjectName(QStringLiteral("patientEditDialog"));
-    setWindowTitle(patient.id > 0 ? QStringLiteral("编辑患者信息")
-                                  : QStringLiteral("新增患者信息"));
-    setModal(true);
-    setMinimumWidth(520);
+    m_ui->setupUi(this);
+    setWindowTitle(
+        patient.id > 0 ? QStringLiteral("编辑患者信息")
+                       : QStringLiteral("新增患者信息"));
+    m_ui->dialogTitle->setText(
+        patient.id > 0 ? QStringLiteral("修改患者资料")
+                       : QStringLiteral("录入患者资料"));
 
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(24, 22, 24, 20);
-    layout->setSpacing(14);
+    m_ui->patientIdEdit->setText(
+        patient.id > 0 ? QString::number(patient.id)
+                       : QStringLiteral("保存后自动生成"));
+    m_ui->patientIdCardEdit->setText(patient.idCard);
+    m_ui->patientNameEdit->setText(patient.name);
+    const int sexIndex = m_ui->patientSexCombo->findData(patient.sex);
+    m_ui->patientSexCombo->setCurrentIndex(sexIndex >= 0 ? sexIndex : 0);
+    m_ui->patientBirthDateEdit->setMaximumDate(QDate::currentDate());
+    m_ui->patientBirthDateEdit->setDate(
+        patient.birthDate.isValid() ? patient.birthDate : QDate(2000, 1, 1));
+    m_ui->patientHeightSpin->setValue(patient.height);
+    m_ui->patientWeightSpin->setValue(patient.weight);
+    m_ui->patientMobileEdit->setText(patient.mobilePhone);
 
-    auto *title = new QLabel(
-        patient.id > 0 ? QStringLiteral("修改患者资料") : QStringLiteral("录入患者资料"),
-        this);
-    title->setObjectName(QStringLiteral("dialogTitle"));
-    layout->addWidget(title);
-
-    auto *formLayout = new QFormLayout();
-    formLayout->setHorizontalSpacing(16);
-    formLayout->setVerticalSpacing(10);
-    formLayout->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
-
-    m_idEdit = new QLineEdit(this);
-    m_idEdit->setObjectName(QStringLiteral("patientIdEdit"));
-    m_idEdit->setReadOnly(true);
-    m_idEdit->setText(patient.id > 0 ? QString::number(patient.id)
-                                    : QStringLiteral("保存后自动生成"));
-
-    m_nameEdit = new QLineEdit(patient.name, this);
-    m_nameEdit->setObjectName(QStringLiteral("patientNameEdit"));
-    m_nameEdit->setMaxLength(50);
-
-    m_idCardEdit = new QLineEdit(patient.idCard, this);
-    m_idCardEdit->setObjectName(QStringLiteral("patientIdCardEdit"));
-    m_idCardEdit->setMaxLength(18);
-
-    m_sexCombo = new QComboBox(this);
-    m_sexCombo->setObjectName(QStringLiteral("patientSexCombo"));
-    m_sexCombo->addItem(QStringLiteral("未知"), 0);
-    m_sexCombo->addItem(QStringLiteral("男"), 1);
-    m_sexCombo->addItem(QStringLiteral("女"), 2);
-    m_sexCombo->setCurrentIndex(m_sexCombo->findData(patient.sex));
-
-    m_birthDateEdit = new QDateEdit(
-        patient.birthDate.isValid() ? patient.birthDate : QDate(2000, 1, 1),
-        this);
-    m_birthDateEdit->setObjectName(QStringLiteral("patientBirthDateEdit"));
-    m_birthDateEdit->setCalendarPopup(true);
-    m_birthDateEdit->setDisplayFormat(QStringLiteral("yyyy-MM-dd"));
-    m_birthDateEdit->setMaximumDate(QDate::currentDate());
-
-    m_heightSpin = new QDoubleSpinBox(this);
-    m_heightSpin->setObjectName(QStringLiteral("patientHeightSpin"));
-    m_heightSpin->setRange(0.1, 299.9);
-    m_heightSpin->setDecimals(1);
-    m_heightSpin->setSuffix(QStringLiteral(" cm"));
-    m_heightSpin->setValue(patient.height);
-
-    m_weightSpin = new QDoubleSpinBox(this);
-    m_weightSpin->setObjectName(QStringLiteral("patientWeightSpin"));
-    m_weightSpin->setRange(0.1, 499.9);
-    m_weightSpin->setDecimals(1);
-    m_weightSpin->setSuffix(QStringLiteral(" kg"));
-    m_weightSpin->setValue(patient.weight);
-
-    m_mobileEdit = new QLineEdit(patient.mobilePhone, this);
-    m_mobileEdit->setObjectName(QStringLiteral("patientMobileEdit"));
-    m_mobileEdit->setMaxLength(11);
-
-    m_ageLabel = new QLabel(this);
-    m_ageLabel->setObjectName(QStringLiteral("patientAgeLabel"));
-
-    formLayout->addRow(QStringLiteral("ID："), m_idEdit);
-    formLayout->addRow(QStringLiteral("姓名："), m_nameEdit);
-    formLayout->addRow(QStringLiteral("身份证号："), m_idCardEdit);
-    formLayout->addRow(QStringLiteral("性别："), m_sexCombo);
-    formLayout->addRow(QStringLiteral("出生日期："), m_birthDateEdit);
-    formLayout->addRow(QStringLiteral("身高："), m_heightSpin);
-    formLayout->addRow(QStringLiteral("体重："), m_weightSpin);
-    formLayout->addRow(QStringLiteral("手机号："), m_mobileEdit);
-    formLayout->addRow(QStringLiteral("年龄："), m_ageLabel);
-    layout->addLayout(formLayout);
-
-    m_errorLabel = new QLabel(this);
-    m_errorLabel->setObjectName(QStringLiteral("dialogErrorLabel"));
-    m_errorLabel->setWordWrap(true);
-    m_errorLabel->setVisible(false);
-    layout->addWidget(m_errorLabel);
-
-    auto *buttons = new QDialogButtonBox(
-        QDialogButtonBox::Save | QDialogButtonBox::Cancel, this);
-    buttons->button(QDialogButtonBox::Save)->setText(QStringLiteral("保存"));
-    buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
-    layout->addWidget(buttons);
-
-    connect(buttons, &QDialogButtonBox::accepted, this, &PatientEditDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    connect(m_birthDateEdit, &QDateEdit::dateChanged, this, [this] {
-        m_ageLabel->setText(QString::number(
-            PatientRepository::calculateAge(m_birthDateEdit->date())));
+    m_ui->buttonBox->button(QDialogButtonBox::Save)->setText(QStringLiteral("保存"));
+    m_ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("取消"));
+    connect(m_ui->buttonBox, &QDialogButtonBox::accepted,
+            this, &PatientEditDialog::accept);
+    connect(m_ui->buttonBox, &QDialogButtonBox::rejected,
+            this, &QDialog::reject);
+    connect(m_ui->patientBirthDateEdit, &QDateEdit::dateChanged, this, [this] {
+        m_ui->patientAgeLabel->setText(QString::number(
+            PatientRepository::calculateAge(m_ui->patientBirthDateEdit->date())));
     });
 
-    m_ageLabel->setText(QString::number(
-        PatientRepository::calculateAge(m_birthDateEdit->date())));
+    m_ui->patientAgeLabel->setText(QString::number(
+        PatientRepository::calculateAge(m_ui->patientBirthDateEdit->date())));
 }
+
+PatientEditDialog::~PatientEditDialog() = default;
 
 Patient PatientEditDialog::patient() const
 {
     Patient result = m_patient;
-    result.idCard = m_idCardEdit->text().trimmed().toUpper();
-    result.name = m_nameEdit->text().trimmed();
-    result.sex = m_sexCombo->currentData().toInt();
-    result.birthDate = m_birthDateEdit->date();
-    result.height = m_heightSpin->value();
-    result.weight = m_weightSpin->value();
-    result.mobilePhone = m_mobileEdit->text().trimmed();
+    result.idCard = m_ui->patientIdCardEdit->text().trimmed().toUpper();
+    result.name = m_ui->patientNameEdit->text().trimmed();
+    result.sex = m_ui->patientSexCombo->currentData().toInt();
+    result.birthDate = m_ui->patientBirthDateEdit->date();
+    result.height = m_ui->patientHeightSpin->value();
+    result.weight = m_ui->patientWeightSpin->value();
+    result.mobilePhone = m_ui->patientMobileEdit->text().trimmed();
     result.age = PatientRepository::calculateAge(result.birthDate);
     return result;
 }
@@ -142,11 +78,10 @@ void PatientEditDialog::accept()
     QString error;
     const Patient value = patient();
     if (!m_repository.validate(value, &error)) {
-        m_errorLabel->setText(error);
-        m_errorLabel->setVisible(true);
+        m_ui->dialogErrorLabel->setText(error);
+        m_ui->dialogErrorLabel->setVisible(true);
         return;
     }
-    m_errorLabel->setVisible(false);
+    m_ui->dialogErrorLabel->setVisible(false);
     QDialog::accept();
 }
-

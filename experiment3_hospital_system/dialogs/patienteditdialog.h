@@ -4,11 +4,13 @@
 
 #include <QDialog>
 
-class QComboBox;
-class QDateEdit;
-class QDoubleSpinBox;
-class QLabel;
-class QLineEdit;
+#include <memory>
+
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class PatientEditDialog;
+}
+QT_END_NAMESPACE
 
 class PatientEditDialog final : public QDialog
 {
@@ -19,6 +21,7 @@ public:
         PatientRepository &repository,
         const Patient &patient = {},
         QWidget *parent = nullptr);
+    ~PatientEditDialog() override;
 
     Patient patient() const;
 
@@ -28,15 +31,6 @@ protected:
 private:
     PatientRepository &m_repository;
     Patient m_patient;
-    QLineEdit *m_idEdit = nullptr;
-    QLineEdit *m_idCardEdit = nullptr;
-    QLineEdit *m_nameEdit = nullptr;
-    QComboBox *m_sexCombo = nullptr;
-    QDateEdit *m_birthDateEdit = nullptr;
-    QDoubleSpinBox *m_heightSpin = nullptr;
-    QDoubleSpinBox *m_weightSpin = nullptr;
-    QLineEdit *m_mobileEdit = nullptr;
-    QLabel *m_ageLabel = nullptr;
-    QLabel *m_errorLabel = nullptr;
+    std::unique_ptr<Ui::PatientEditDialog> m_ui;
 };
 

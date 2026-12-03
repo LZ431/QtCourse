@@ -2,9 +2,13 @@
 
 #include <QWidget>
 
-class QLabel;
-class QLineEdit;
-class QPushButton;
+#include <memory>
+
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class LoginWidget;
+}
+QT_END_NAMESPACE
 
 class LoginWidget final : public QWidget
 {
@@ -12,6 +16,7 @@ class LoginWidget final : public QWidget
 
 public:
     explicit LoginWidget(QWidget *parent = nullptr);
+    ~LoginWidget() override;
 
     void clearPassword();
     void showError(const QString &message);
@@ -23,9 +28,6 @@ signals:
 private:
     void submit();
 
-    QLineEdit *m_usernameEdit = nullptr;
-    QLineEdit *m_passwordEdit = nullptr;
-    QLabel *m_errorLabel = nullptr;
-    QPushButton *m_loginButton = nullptr;
+    std::unique_ptr<Ui::LoginWidget> m_ui;
 };
 

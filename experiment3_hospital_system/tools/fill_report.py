@@ -271,7 +271,9 @@ def fill_content(document: Document) -> None:
     anchor = add_body(
         cell,
         p37,
-        "界面采用纯白背景和浅灰边框，保持文档参考图的简洁风格。登录页由居中卡片、用户名、密码和登录按钮组成；"
+        "界面采用纯白背景和浅灰边框，保持文档参考图的简洁风格。界面通过 Qt Designer 的 "
+        "mainwindow.ui、loginwidget.ui、patientwidget.ui 和 patienteditdialog.ui 完成布局和属性设置，"
+        "C++ 类只负责绑定模型、信号槽和业务操作。登录页由居中卡片、用户名、密码和登录按钮组成；"
         "患者管理页由查询栏、操作按钮和 QTableView 组成，底部状态栏始终显示开发者“刘泽 2024414290223”。",
         "初步界面",
     )
