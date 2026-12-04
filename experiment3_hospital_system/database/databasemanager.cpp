@@ -77,7 +77,7 @@ bool DatabaseManager::initialize(QString *error)
         return reportSqlError(error, QStringLiteral("无法开始数据库初始化事务"), m_database.lastError());
     }
 
-    if (!executeSchema(error) || !seedData(error)) {
+    if (!executeSchema(error) || !seedData(error) || !compactPatientIds(error)) {
         m_database.rollback();
         return false;
     }
@@ -204,6 +204,45 @@ bool DatabaseManager::seedData(QString *error)
         if (!query.exec()) {
             return reportSqlError(error, QStringLiteral("初始化患者数据失败"), query.lastError());
         }
+    }
+    return true;
+}
+
+bool DatabaseManager::compactPatientIds(QString *error)
+{
+    QSqlQuery readQuery(m_database);
+    if (!readQuery.exec(QStringLiteral("SELECT ID FROM Patient ORDER BY ID"))) {
+        return reportSqlError(
+            error, QStringLiteral("读取患者ID失败"), readQuery.lastError());
+    }
+
+    QList<int> ids;
+    while (readQuery.next()) {
+        ids.append(readQuery.value(0).toInt());
+    }
+
+    QSqlQuery updateQuery(m_database);
+    int expectedId = 1;
+    for (const int currentId : ids) {
+        if (currentId != expectedId) {
+            updateQuery.prepare(QStringLiteral("UPDATE Patient SET ID = ? WHERE ID = ?"));
+            updateQuery.addBindValue(expectedId);
+            updateQuery.addBindValue(currentId);
+            if (!updateQuery.exec()) {
+                return reportSqlError(
+                    error, QStringLiteral("整理患者ID失败"), updateQuery.lastError());
+            }
+        }
+        ++expectedId;
+    }
+
+    QSqlQuery sequenceQuery(m_database);
+    sequenceQuery.prepare(
+        QStringLiteral("UPDATE sqlite_sequence SET seq = ? WHERE name = 'Patient'"));
+    sequenceQuery.addBindValue(ids.size());
+    if (!sequenceQuery.exec()) {
+        return reportSqlError(
+            error, QStringLiteral("更新患者ID序号失败"), sequenceQuery.lastError());
     }
     return true;
 }

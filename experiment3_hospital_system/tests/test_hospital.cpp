@@ -113,6 +113,21 @@ void HospitalTest::patientCrudKeepsDatabaseAndTableModelConsistent()
     QVERIFY2(repository.remove(patient.id, &error), qPrintable(error));
     model.refresh();
     QCOMPARE(model.rowCount(), initialRows);
+
+    Patient reusedPatient = makePatient(
+        QStringLiteral("编号复用患者"),
+        QStringLiteral("110101199901011235"),
+        QStringLiteral("13512345679"));
+    QVERIFY2(repository.add(reusedPatient, &error), qPrintable(error));
+    QCOMPARE(reusedPatient.id, 5);
+
+    QVERIFY2(repository.remove(reusedPatient.id, &error), qPrintable(error));
+    model.refresh();
+    model.setSort(0, Qt::AscendingOrder);
+    model.select();
+    for (int row = 0; row < model.rowCount(); ++row) {
+        QCOMPARE(model.index(row, 0).data().toInt(), row + 1);
+    }
 }
 
 void HospitalTest::requiredFieldsAreRejected()

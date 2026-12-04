@@ -28,8 +28,12 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-默认数据库位于 Qt 的应用本地数据目录，实际路径会显示在患者管理页面底部。
-也可通过命令行显式指定数据库：
+默认数据库为：
+
+`C:\Users\<用户名>\AppData\Local\DGUT\HospitalSystem\hospital.db`
+
+患者 ID 在每次删除后自动整理为连续编号，因此下一条新增记录会继续使用最小的可用编号。
+也可通过命令行显式指定其他数据库：
 
 ```powershell
 build\HospitalSystem.exe --database database\hospital.db

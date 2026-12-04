@@ -24,6 +24,7 @@ public:
 private:
     bool executeSchema(QString *error);
     bool seedData(QString *error);
+    bool compactPatientIds(QString *error);
     void close();
 
     QString m_connectionName;

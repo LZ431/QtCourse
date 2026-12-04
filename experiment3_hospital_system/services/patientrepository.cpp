@@ -91,14 +91,61 @@ bool PatientRepository::update(const Patient &patient, QString *error) const
 
 bool PatientRepository::remove(int patientId, QString *error) const
 {
+    if (!m_database.database().transaction()) {
+        return setError(error, QStringLiteral("无法开始删除事务。"));
+    }
+
     QSqlQuery query(m_database.database());
     query.prepare(QStringLiteral("DELETE FROM Patient WHERE ID = ?"));
     query.addBindValue(patientId);
     if (!query.exec()) {
+        m_database.database().rollback();
         return setError(error, QStringLiteral("删除患者失败：%1").arg(query.lastError().text()));
     }
     if (query.numRowsAffected() == 0) {
+        m_database.database().rollback();
         return setError(error, QStringLiteral("未找到需要删除的患者记录。"));
+    }
+
+    QSqlQuery readIds(m_database.database());
+    if (!readIds.exec(QStringLiteral("SELECT ID FROM Patient ORDER BY ID"))) {
+        m_database.database().rollback();
+        return setError(error, QStringLiteral("整理患者ID失败：%1").arg(readIds.lastError().text()));
+    }
+    QList<int> ids;
+    while (readIds.next()) {
+        ids.append(readIds.value(0).toInt());
+    }
+
+    QSqlQuery updateId(m_database.database());
+    int expectedId = 1;
+    for (const int currentId : ids) {
+        if (currentId != expectedId) {
+            updateId.prepare(QStringLiteral("UPDATE Patient SET ID = ? WHERE ID = ?"));
+            updateId.addBindValue(expectedId);
+            updateId.addBindValue(currentId);
+            if (!updateId.exec()) {
+                m_database.database().rollback();
+                return setError(
+                    error, QStringLiteral("整理患者ID失败：%1").arg(updateId.lastError().text()));
+            }
+        }
+        ++expectedId;
+    }
+
+    QSqlQuery updateSequence(m_database.database());
+    updateSequence.prepare(
+        QStringLiteral("UPDATE sqlite_sequence SET seq = ? WHERE name = 'Patient'"));
+    updateSequence.addBindValue(ids.size());
+    if (!updateSequence.exec()) {
+        m_database.database().rollback();
+        return setError(
+            error,
+            QStringLiteral("更新患者ID序号失败：%1").arg(updateSequence.lastError().text()));
+    }
+    if (!m_database.database().commit()) {
+        m_database.database().rollback();
+        return setError(error, QStringLiteral("提交删除事务失败。"));
     }
     return true;
 }
