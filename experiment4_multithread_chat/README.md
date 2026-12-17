@@ -30,8 +30,8 @@ ctest --test-dir build --output-on-failure
 
 ## 运行
 
-1. 运行 `build/chatserver/ChatServer.exe`，点击“启动服务器”，默认监听 `127.0.0.1:45454`。
-2. 多次运行 `build/chatclient/ChatClient.exe`。
+1. 运行 `build/ChatServer.exe`，点击“启动服务器”，默认监听 `127.0.0.1:45454`。
+2. 多次运行 `build/ChatClient.exe`。
 3. 每个客户端填写相同 IP、端口和不同昵称后登录。
 4. “发送给”选择“所有人”可广播；选择具体昵称可私聊。
 
