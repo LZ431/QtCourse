@@ -36,4 +36,12 @@ qt_add_executable(ChatServer
 )
 target_link_libraries(ChatServer PRIVATE ChatServerUi)
 set_target_properties(ChatServer PROPERTIES WIN32_EXECUTABLE TRUE)
+if(WIN32 AND WINDEPLOYQT_EXECUTABLE)
+    add_custom_command(TARGET ChatServer POST_BUILD
+        COMMAND ${WINDEPLOYQT_EXECUTABLE}
+            --no-translations
+            $<TARGET_FILE:ChatServer>
+        COMMENT "Deploying Qt runtime for ChatServer"
+    )
+endif()
 

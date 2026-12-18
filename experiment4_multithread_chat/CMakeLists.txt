@@ -19,6 +19,13 @@ set(CMAKE_AUTOUIC_SEARCH_PATHS
     ${CMAKE_CURRENT_SOURCE_DIR}/chatclient
 )
 
+if(WIN32)
+    find_program(WINDEPLOYQT_EXECUTABLE
+        NAMES windeployqt windeployqt.exe
+        HINTS ${QT6_INSTALL_PREFIX}/bin
+    )
+endif()
+
 add_subdirectory(common)
 add_subdirectory(chatserver)
 add_subdirectory(chatclient)

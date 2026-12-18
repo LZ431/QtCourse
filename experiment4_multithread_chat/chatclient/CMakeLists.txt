@@ -32,4 +32,12 @@ qt_add_executable(ChatClient
 )
 target_link_libraries(ChatClient PRIVATE ChatClientUi)
 set_target_properties(ChatClient PROPERTIES WIN32_EXECUTABLE TRUE)
+if(WIN32 AND WINDEPLOYQT_EXECUTABLE)
+    add_custom_command(TARGET ChatClient POST_BUILD
+        COMMAND ${WINDEPLOYQT_EXECUTABLE}
+            --no-translations
+            $<TARGET_FILE:ChatClient>
+        COMMENT "Deploying Qt runtime for ChatClient"
+    )
+endif()
 
