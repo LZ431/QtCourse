@@ -121,23 +121,23 @@ void ChatTests::threeClientsBroadcastPrivateAndLogout()
     QCOMPARE(server.onlineUsers(),
              QStringList({QStringLiteral("刘泽"), QStringLiteral("李梅"), QStringLiteral("王强")}));
 
-    QVERIFY(alice.sendPublicMessage(QStringLiteral("欢迎来到聊天室"), &error));
+    QVERIFY(alice.sendPublicMessage(QStringLiteral("你好"), &error));
     QVERIFY(waitUntil([&] {
         return alicePublic.size() == 1 && bobPublic.size() == 1 && carolPublic.size() == 1;
     }));
     for (QSignalSpy *spy : {&alicePublic, &bobPublic, &carolPublic}) {
         QCOMPARE(spy->first().at(0).toString(), QStringLiteral("刘泽"));
-        QCOMPARE(spy->first().at(1).toString(), QStringLiteral("欢迎来到聊天室"));
+        QCOMPARE(spy->first().at(1).toString(), QStringLiteral("你好"));
     }
 
     QVERIFY(alice.sendPrivateMessage(
-        QStringLiteral("李梅"), QStringLiteral("私聊测试内容"), &error));
+        QStringLiteral("李梅"), QStringLiteral("你好"), &error));
     QVERIFY(waitUntil([&] {
         return bobPrivate.size() == 1 && alicePrivate.size() == 1;
     }));
     QCOMPARE(bobPrivate.first().at(0).toString(), QStringLiteral("刘泽"));
     QCOMPARE(bobPrivate.first().at(1).toString(), QStringLiteral("李梅"));
-    QCOMPARE(bobPrivate.first().at(2).toString(), QStringLiteral("私聊测试内容"));
+    QCOMPARE(bobPrivate.first().at(2).toString(), QStringLiteral("你好"));
     QCOMPARE(carolPrivate.size(), 0);
 
     bob.logout();

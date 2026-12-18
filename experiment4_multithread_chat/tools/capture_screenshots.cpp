@@ -103,10 +103,10 @@ int main(int argc, char *argv[])
         return 6;
     }
 
-    if (!alice.sendPublicMessage(QStringLiteral("大家好，欢迎来到聊天室"), &error)
-        || !bob.sendPublicMessage(QStringLiteral("收到，实验四测试开始"), &error)
+    if (!alice.sendPublicMessage(QStringLiteral("你好"), &error)
+        || !bob.sendPublicMessage(QStringLiteral("你好"), &error)
         || !alice.sendPrivateMessage(
-            QStringLiteral("李梅"), QStringLiteral("私聊：请确认用户列表"), &error)) {
+            QStringLiteral("李梅"), QStringLiteral("你好"), &error)) {
         qCritical("%s", qPrintable(error));
         return 7;
     }
